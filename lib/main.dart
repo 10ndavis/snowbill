@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:snowbill/providers/snowball_provider.dart';
 import 'package:snowbill/widgets/debt_list_screen.dart';
 import 'package:snowbill/widgets/graph_screen.dart';
+import 'package:snowbill/widgets/payment_check_in.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -81,53 +82,55 @@ class _MyAppState extends State<MyApp> {
                 ),
               ),
             ),
-            home: Scaffold(
-              backgroundColor: background,
-              body: tabIndex == 0 ? const DebtListScreen() : const GraphScreen(),
-              bottomNavigationBar: CircleNavBar(
-                activeIcons: [
-                  Icon(
-                    Icons.attach_money,
-                    color: accentColor,
-                  ),
-                  if (Provider.of<SnowballProvider>(context).snowball.debts.isNotEmpty)
+            home: PaymentCheckIn(
+              child: Scaffold(
+                backgroundColor: background,
+                body: tabIndex == 0 ? const DebtListScreen() : const GraphScreen(),
+                bottomNavigationBar: CircleNavBar(
+                  activeIcons: [
                     Icon(
-                      Icons.bar_chart_sharp,
+                      Icons.attach_money,
                       color: accentColor,
                     ),
-                ],
-                inactiveIcons: [
-                  Text(
-                    "Debt",
-                    style: TextStyle(
-                      color: accentColor,
-                    ),
-                  ),
-                  if (Provider.of<SnowballProvider>(context).snowball.debts.isNotEmpty)
+                    if (Provider.of<SnowballProvider>(context).snowball.debts.isNotEmpty)
+                      Icon(
+                        Icons.bar_chart_sharp,
+                        color: accentColor,
+                      ),
+                  ],
+                  inactiveIcons: [
                     Text(
-                      "Breakdown",
+                      "Debt",
                       style: TextStyle(
                         color: accentColor,
                       ),
                     ),
-                ],
-                color: const Color.fromRGBO(52, 56, 76, 1),
-                height: 60,
-                circleWidth: 60,
-                activeIndex: tabIndex,
-                onTap: (val) {
-                  setState(() {
-                    tabIndex = val;
-                  });
-                },
-                cornerRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(8),
-                  topRight: Radius.circular(8),
-                  bottomRight: Radius.circular(24),
-                  bottomLeft: Radius.circular(24),
+                    if (Provider.of<SnowballProvider>(context).snowball.debts.isNotEmpty)
+                      Text(
+                        "Breakdown",
+                        style: TextStyle(
+                          color: accentColor,
+                        ),
+                      ),
+                  ],
+                  color: const Color.fromRGBO(52, 56, 76, 1),
+                  height: 60,
+                  circleWidth: 60,
+                  activeIndex: tabIndex,
+                  onTap: (val) {
+                    setState(() {
+                      tabIndex = val;
+                    });
+                  },
+                  cornerRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(8),
+                    topRight: Radius.circular(8),
+                    bottomRight: Radius.circular(24),
+                    bottomLeft: Radius.circular(24),
+                  ),
+                  shadowColor: Colors.transparent,
+                  elevation: 10,
                 ),
-                shadowColor: Colors.transparent,
-                elevation: 10,
               ),
             ),
           );

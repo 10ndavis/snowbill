@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snowbill/models/debt.dart';
 import 'package:snowbill/models/debtSnowball.dart';
+import 'package:snowbill/models/payment_schedule.dart';
 
 class SnowballProvider with ChangeNotifier {
   SharedPreferences? _prefs;
@@ -15,6 +16,8 @@ class SnowballProvider with ChangeNotifier {
     if (snowballJson != null) {
       Map<String, dynamic> json = jsonDecode(snowballJson);
       _snowball = DebtSnowball.fromJson(json);
+      // persist fields added in newer versions (payment day, last check-in)
+      saveToStorage();
     }
     notifyListeners();
     return true;
@@ -46,6 +49,7 @@ class SnowballProvider with ChangeNotifier {
       foundDebt.remainingBalance = newDebt.remainingBalance;
       foundDebt.monthlyPayment = newDebt.monthlyPayment;
       foundDebt.interestRate = newDebt.interestRate;
+      foundDebt.paymentDay = newDebt.paymentDay;
       saveToStorage();
       notifyListeners();
     }
@@ -59,6 +63,20 @@ class SnowballProvider with ChangeNotifier {
 
   void updateExtraPayment(double value) {
     _snowball?.extra = value;
+    saveToStorage();
+    notifyListeners();
+  }
+
+  /// Payments that came due since the user last confirmed payments.
+  List<DuePayment> pendingPayments({DateTime? now}) {
+    return paymentsDueBetween(snowball, snowball.lastCheckedAt, now ?? DateTime.now());
+  }
+
+  /// Applies the confirmed payments and moves the check-in date to [now], so
+  /// the same payments are not offered again.
+  void recordPayments(List<DuePayment> payments, {DateTime? now}) {
+    applyPayments(payments);
+    snowball.lastCheckedAt = now ?? DateTime.now();
     saveToStorage();
     notifyListeners();
   }

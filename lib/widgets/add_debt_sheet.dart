@@ -23,11 +23,19 @@ class _AddDebtSheetState extends State<AddDebtSheet> {
 
   final TextEditingController interestRate = TextEditingController();
 
+  final TextEditingController paymentDay = TextEditingController();
+
+  int? get parsedPaymentDay {
+    final int? day = int.tryParse(paymentDay.text);
+    return day != null && day >= 1 && day <= 31 ? day : null;
+  }
+
   bool get formComplete =>
       name.text.isNotEmpty &&
       monthlyPayment.text.isNotEmpty &&
       remainingBalance.text.isNotEmpty &&
-      interestRate.text.isNotEmpty;
+      interestRate.text.isNotEmpty &&
+      parsedPaymentDay != null;
 
   @override
   void initState() {
@@ -36,6 +44,9 @@ class _AddDebtSheetState extends State<AddDebtSheet> {
       monthlyPayment.text = widget.container!.debt.monthlyPayment.toStringAsFixed(2);
       remainingBalance.text = widget.container!.debt.remainingBalance.toStringAsFixed(2);
       interestRate.text = widget.container!.debt.interestRate.toStringAsFixed(2);
+      paymentDay.text = widget.container!.debt.paymentDay.toString();
+    } else {
+      paymentDay.text = DateTime.now().day.toString();
     }
 
     name.addListener(() {
@@ -57,6 +68,12 @@ class _AddDebtSheetState extends State<AddDebtSheet> {
     });
 
     interestRate.addListener(() {
+      setState(() {
+        // set state on update
+      });
+    });
+
+    paymentDay.addListener(() {
       setState(() {
         // set state on update
       });
@@ -119,6 +136,26 @@ class _AddDebtSheetState extends State<AddDebtSheet> {
                           fontSize: 16,
                         ),
                         label: const Text('Monthly Payment with Interest'),
+                        labelStyle: TextStyle(
+                          color: Theme.of(context).colorScheme.secondary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                        hintStyle: const TextStyle(
+                          color: Colors.white30,
+                        ),
+                        border: InputBorder.none,
+                      ),
+                    ),
+                    TextField(
+                      cursorColor: Theme.of(context).colorScheme.secondary,
+                      controller: paymentDay,
+                      style: TextStyle(color: Theme.of(context).colorScheme.secondary),
+                      keyboardType: TextInputType.number,
+                      keyboardAppearance: Brightness.dark,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        label: const Text('Payment Due Day (1-31)'),
                         labelStyle: TextStyle(
                           color: Theme.of(context).colorScheme.secondary,
                           fontWeight: FontWeight.bold,
@@ -208,6 +245,7 @@ class _AddDebtSheetState extends State<AddDebtSheet> {
                                           remainingBalance: double.parse(remainingBalance.text),
                                           createdAt: widget.container!.debt.createdAt,
                                           interestRate: double.parse(interestRate.text),
+                                          paymentDay: parsedPaymentDay,
                                         ),
                                       );
                                     } else {
@@ -218,6 +256,7 @@ class _AddDebtSheetState extends State<AddDebtSheet> {
                                           remainingBalance: double.parse(remainingBalance.text),
                                           createdAt: DateTime.now(),
                                           interestRate: double.parse(interestRate.text),
+                                          paymentDay: parsedPaymentDay,
                                         ),
                                       );
                                     }

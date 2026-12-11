@@ -9,19 +9,29 @@ class DebtSnowball {
   DebtSnowball.fromJson(Map<String, dynamic> json) {
     dynamic jsonDebts = json['debts'];
 
-    extra = json['extra'];
+    extra = (json['extra'] as num).toDouble();
+    if (json['lastCheckedAt'] != null) {
+      lastCheckedAt = DateTime.parse(json['lastCheckedAt']);
+    }
     debts = jsonDebts.values.map<Debt>((dynamic debt) {
       return Debt(
-          monthlyPayment: debt['monthlyPayment'],
-          remainingBalance: debt['remainingBalance'],
-          name: debt['name'],
-          createdAt: DateTime.parse(debt['createdAt']),
-          interestRate: debt['interestRate']);
+        monthlyPayment: (debt['monthlyPayment'] as num).toDouble(),
+        remainingBalance: (debt['remainingBalance'] as num).toDouble(),
+        name: debt['name'],
+        createdAt: DateTime.parse(debt['createdAt']),
+        interestRate: (debt['interestRate'] as num).toDouble(),
+        paymentDay: debt['paymentDay'],
+      );
     }).toList();
   }
 
   List<Debt> debts = [];
   double extra = 0;
+
+  /// When the user last confirmed payments. Payments due after this are
+  /// offered for confirmation the next time the app opens. Data saved before
+  /// this existed starts counting from the first launch after the update.
+  DateTime lastCheckedAt = DateTime.now();
 
   double get totalDebt => debts.fold(0, (acc, current) => acc += current.remainingBalance);
 
@@ -42,7 +52,10 @@ class DebtSnowball {
     }).toList();
 
     double monthlyExtra = extra;
-    double paidOffExtra = 0;
+    // debts that are already paid off free up their payment for the snowball
+    double paidOffExtra = debts
+        .where((Debt debt) => debt.remainingBalance <= 0)
+        .fold(0, (double acc, Debt debt) => acc + debt.monthlyPayment);
     double carryOver = 0;
 
     // TODO: make this work with interest
@@ -74,6 +87,7 @@ class DebtSnowball {
   Map<String, dynamic> toMap() {
     return {
       'extra': extra,
+      'lastCheckedAt': lastCheckedAt.toIso8601String(),
       'debts': debts.toMap(),
     };
   }
