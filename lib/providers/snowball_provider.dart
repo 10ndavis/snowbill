@@ -67,6 +67,14 @@ class SnowballProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Takes a one-time extra payment off [debt]'s balance now. Adds no
+  /// interest, since the monthly check-in already charges it.
+  void makeExtraPayment(Debt debt, double amount, {DateTime? now}) {
+    applyPayments([DuePayment(debt: debt, dueDate: now ?? DateTime.now(), amount: amount, isExtra: true)]);
+    saveToStorage();
+    notifyListeners();
+  }
+
   /// Payments that came due since the user last confirmed payments.
   List<DuePayment> pendingPayments({DateTime? now}) {
     return paymentsDueBetween(snowball, snowball.lastCheckedAt, now ?? DateTime.now());

@@ -4,6 +4,7 @@ import 'package:snowbill/models/debt_calculation_container.dart';
 import 'package:snowbill/models/money.dart';
 import 'package:snowbill/providers/snowball_provider.dart';
 import 'package:snowbill/widgets/add_debt_sheet.dart';
+import 'package:snowbill/widgets/extra_payment_dialog.dart';
 
 class DebtCard extends StatelessWidget {
   const DebtCard({super.key, required this.container});
@@ -116,6 +117,21 @@ class DebtCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (container.debt.remainingBalance > 0)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        key: const Key('extraPayment'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Theme.of(context).colorScheme.secondary,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        onPressed: () => showExtraPaymentDialog(context, container.debt),
+                        icon: const Icon(Icons.add_card, size: 18),
+                        label: const Text('Extra payment'),
+                      ),
+                    ),
                 ],
               ),
             ),
