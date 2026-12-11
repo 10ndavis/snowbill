@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snowbill/main.dart';
 import 'package:snowbill/providers/snowball_provider.dart';
-import 'package:snowbill/providers/subscription_provider.dart';
 
 void main() {
   testWidgets('app starts on the debt list with an empty snowball', (WidgetTester tester) async {
@@ -13,7 +12,6 @@ void main() {
       MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => SnowballProvider()),
-          ChangeNotifierProvider(create: (_) => SubscriptionProvider()),
         ],
         child: const MyApp(),
       ),
