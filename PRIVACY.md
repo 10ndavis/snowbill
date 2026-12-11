@@ -8,7 +8,7 @@ We take all necessary precautions to protect the security of the data stored on 
 
 We do not use any cookies or tracking technologies in our app.
 
-We may show ads in our app, and these ads may be targeted based on your device's location and browsing history. We use third-party ad networks, and they may use cookies or other tracking technologies to serve and track the ads. Please note that we do not share any personal information with these ad networks, and they are subject to their own privacy policies.
+Snowbill does not show ads and does not connect to the internet.
 
 We do not share your personal information with any third parties, and we do not use it for any other purposes than to provide the service in the app.
 

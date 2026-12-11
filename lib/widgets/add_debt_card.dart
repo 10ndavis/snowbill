@@ -1,12 +1,12 @@
 import 'package:dotted_border/dotted_border.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:snowbill/providers/snowball_provider.dart';
 import 'package:snowbill/providers/subscription_provider.dart';
 import 'package:snowbill/widgets/add_debt_sheet.dart';
 
 class AddDebtCard extends StatelessWidget {
-  const AddDebtCard({Key? key}) : super(key: key);
+  const AddDebtCard({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -70,11 +70,12 @@ class AddDebtCard extends StatelessWidget {
               }
             },
             child: DottedBorder(
-              radius: const Radius.circular(8),
-              color: Theme.of(context).cardColor,
-              dashPattern: const [20, 5],
-              strokeWidth: 2,
-              borderType: BorderType.RRect,
+              options: RoundedRectDottedBorderOptions(
+                radius: const Radius.circular(8),
+                color: Theme.of(context).cardColor,
+                dashPattern: const [20, 5],
+                strokeWidth: 2,
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Row(

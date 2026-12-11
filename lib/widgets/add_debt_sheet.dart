@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:snowbill/models/debt_calculation_container.dart';
 import 'package:snowbill/providers/snowball_provider.dart';
@@ -6,7 +6,7 @@ import 'package:snowbill/providers/snowball_provider.dart';
 import '../models/debt.dart';
 
 class AddDebtSheet extends StatefulWidget {
-  const AddDebtSheet({Key? key, this.container}) : super(key: key);
+  const AddDebtSheet({super.key, this.container});
 
   final DebtCalculationContainer? container;
 
@@ -75,7 +75,7 @@ class _AddDebtSheetState extends State<AddDebtSheet> {
           top: 16,
           bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
-        color: Theme.of(context).backgroundColor,
+        color: Theme.of(context).scaffoldBackgroundColor,
         child: SafeArea(
           child: Center(
             child: Stack(
@@ -192,11 +192,11 @@ class _AddDebtSheetState extends State<AddDebtSheet> {
                                   child: widget.container != null
                                       ? Text(
                                           'Update',
-                                          style: TextStyle(color: Theme.of(context).backgroundColor),
+                                          style: TextStyle(color: Theme.of(context).scaffoldBackgroundColor),
                                         )
                                       : Text(
                                           'Add to Snowball',
-                                          style: TextStyle(color: Theme.of(context).backgroundColor),
+                                          style: TextStyle(color: Theme.of(context).scaffoldBackgroundColor),
                                         ),
                                   onPressed: () {
                                     if (widget.container != null) {

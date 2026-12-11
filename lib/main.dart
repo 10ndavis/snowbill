@@ -1,6 +1,5 @@
 import 'package:circle_nav_bar/circle_nav_bar.dart';
-import 'package:flutter/material.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:snowbill/providers/snowball_provider.dart';
 import 'package:snowbill/providers/subscription_provider.dart';
@@ -9,7 +8,6 @@ import 'package:snowbill/widgets/graph_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // MobileAds.instance.initialize();
 
   runApp(
     MultiProvider(
@@ -57,12 +55,12 @@ class _MyAppState extends State<MyApp> {
           return MaterialApp(
             title: 'Snowbill',
             theme: ThemeData(
-              backgroundColor: background,
+              scaffoldBackgroundColor: background,
               cardColor: const Color.fromRGBO(52, 56, 76, 1),
               colorScheme: Theme.of(context).colorScheme.copyWith(secondary: accentColor),
               elevatedButtonTheme: ElevatedButtonThemeData(
                 style: ButtonStyle(
-                  backgroundColor: MaterialStateColor.resolveWith((states) {
+                  backgroundColor: WidgetStateColor.resolveWith((states) {
                     return accentColor;
                   }),
                 ),

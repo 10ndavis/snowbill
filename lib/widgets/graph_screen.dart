@@ -1,15 +1,15 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:snowbill/models/debt_calculation_container.dart';
 import 'package:snowbill/providers/snowball_provider.dart';
 
 class GraphScreen extends StatelessWidget {
-  const GraphScreen({Key? key}) : super(key: key);
+  const GraphScreen({super.key});
 
   Color calculateColor(int index) {
-    return const Color.fromRGBO(89, 207, 206, 1).withOpacity(double.parse('0.${index + 1}'));
+    return const Color.fromRGBO(89, 207, 206, 1).withValues(alpha: double.parse('0.${index + 1}'));
   }
 
   Widget buildKey(SnowballProvider snowballProvider) {
@@ -50,7 +50,7 @@ class GraphScreen extends StatelessWidget {
     return Consumer<SnowballProvider>(builder: (context, SnowballProvider snowballProvider, _) {
       return SafeArea(
         child: Scaffold(
-          backgroundColor: Theme.of(context).backgroundColor,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           body: SingleChildScrollView(
             child: Column(
               children: [

@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:snowbill/models/debt_calculation_container.dart';
 import 'package:snowbill/providers/snowball_provider.dart';
 import 'package:snowbill/widgets/add_debt_sheet.dart';
 
 class DebtCard extends StatelessWidget {
-  const DebtCard({Key? key, required this.container}) : super(key: key);
+  const DebtCard({super.key, required this.container});
   final DebtCalculationContainer container;
 
   @override
