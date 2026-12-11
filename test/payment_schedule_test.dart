@@ -2,12 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:snowbill/models/debt.dart';
 import 'package:snowbill/models/debtSnowball.dart';
 import 'package:snowbill/models/payment_schedule.dart';
+import 'package:snowbill/models/payoff_plan.dart';
 
-Debt _debt(String name, double balance, double payment, int day, {DateTime? createdAt}) => Debt(
+Debt _debt(String name, double balance, double payment, int day, {DateTime? createdAt, double apr = 0}) => Debt(
       name: name,
       remainingBalance: balance,
       monthlyPayment: payment,
-      interestRate: 0,
+      interestRate: apr,
       createdAt: createdAt ?? DateTime(2026, 1, 1),
       paymentDay: day,
     );
@@ -93,5 +94,87 @@ void main() {
 
     expect(snowball.debts.single.paymentDay, 17);
     expect(snowball.debts.single.monthlyPayment, 50.0);
+  });
+
+  group('with interest', () {
+    // \$1,000 at 12% (1% a month), \$100 due on the 1st. By hand:
+    // March: 1,000 + 10.00 - 100 = 910.00
+    // April:   910 +  9.10 - 100 = 819.10
+    // May:  819.10 +  8.19 - 100 = 727.29
+    Debt loan() => _debt('loan', 1000, 100, 1, apr: 12);
+    List<DuePayment> due(Debt debt) =>
+        paymentsDueBetween(DebtSnowball()..debts = [debt], DateTime(2026, 2, 15), DateTime(2026, 5, 2));
+
+    test('all paid charges a month of interest before each payment', () {
+      final debt = loan();
+      final payments = due(debt);
+
+      expect(payments.map((p) => p.amount), [100, 100, 100]);
+      applyPayments(payments);
+
+      expect(debt.remainingBalance, 727.29);
+    });
+
+    test('matches the payoff plan after the same number of months', () {
+      final debt = loan();
+      final plan = runSnowball([loan()], maxMonths: 3).single;
+
+      applyPayments(due(debt));
+
+      expect(debt.remainingBalance, plan.balance);
+    });
+
+    test('a missed payment still adds that month\'s interest', () {
+      final debt = loan();
+      final payments = due(debt);
+      payments[1].paid = false;
+
+      applyPayments(payments);
+
+      // 910.00, then 910 + 9.10 = 919.10, then 919.10 + 9.19 - 100.
+      expect(debt.remainingBalance, 828.29);
+    });
+
+    test('a changed amount is what comes off', () {
+      final debt = loan();
+      final payments = due(debt);
+      payments[0].amount = 150;
+
+      applyPayments(payments);
+
+      // 860.00, then 860 + 8.60 - 100 = 768.60, then 768.60 + 7.69 - 100.
+      expect(debt.remainingBalance, 676.29);
+    });
+
+    test('an extra payment adds no interest', () {
+      final debt = loan();
+      final payments = due(debt)..add(DuePayment(debt: debt, dueDate: DateTime(2026, 5, 2), amount: 50, isExtra: true));
+
+      applyPayments(payments);
+
+      expect(debt.remainingBalance, 677.29);
+    });
+
+    test('the last payment covers the interest on what is left', () {
+      final debt = _debt('card', 150, 100, 1, apr: 12);
+      final payments =
+          paymentsDueBetween(DebtSnowball()..debts = [debt], DateTime(2026, 2, 15), DateTime(2026, 5, 2));
+
+      // 150 + 1.50 - 100 = 51.50, then 51.50 + 0.52 = 52.02 to finish.
+      expect(payments.map((p) => p.amount), [100, 52.02]);
+      applyPayments(payments);
+      expect(debt.remainingBalance, 0);
+    });
+  });
+
+  test('two debts at 0% land where the payoff plan says', () {
+    Debt card() => _debt('card', 60, 50, 1);
+    Debt loan() => _debt('loan', 1000, 100, 2);
+    final snowballDebts = [card(), loan()];
+    final plan = runSnowball([card(), loan()], maxMonths: 3);
+
+    applyPayments(paymentsDueBetween(DebtSnowball()..debts = snowballDebts, DateTime(2026, 2, 28), DateTime(2026, 5, 31)));
+
+    expect(snowballDebts.map((d) => d.remainingBalance), plan.map((c) => c.balance));
   });
 }

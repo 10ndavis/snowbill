@@ -2,6 +2,8 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:snowbill/models/debt.dart';
+import 'package:snowbill/models/money.dart';
+import 'package:snowbill/widgets/amount_input_formatter.dart';
 import 'package:snowbill/models/payment_schedule.dart';
 import 'package:snowbill/providers/snowball_provider.dart';
 
@@ -209,10 +211,10 @@ class _PaymentRowState extends State<_PaymentRow> {
   void initState() {
     super.initState();
     _amount = TextEditingController(
-      text: widget.payment.amount == 0 ? '' : widget.payment.amount.toStringAsFixed(2),
+      text: widget.payment.amount == 0 ? '' : formatAmountForInput(widget.payment.amount),
     );
     _amount.addListener(() {
-      widget.payment.amount = double.tryParse(_amount.text) ?? 0;
+      widget.payment.amount = parseAmount(_amount.text) ?? 0;
     });
   }
 
@@ -269,6 +271,7 @@ class _PaymentRowState extends State<_PaymentRow> {
                 cursorColor: accent,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 keyboardAppearance: Brightness.dark,
+                inputFormatters: [AmountInputFormatter()],
                 decoration: InputDecoration(
                   prefixText: '\$',
                   prefixStyle: style,

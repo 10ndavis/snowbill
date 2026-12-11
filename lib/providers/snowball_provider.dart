@@ -36,15 +36,15 @@ class SnowballProvider with ChangeNotifier {
   DebtSnowball? _snowball;
 
   void addDebt(Debt debt) {
-    _snowball?.debts.add(debt);
+    snowball.debts.add(debt);
     saveToStorage();
     notifyListeners();
   }
 
   void updateDebt(Debt oldDebt, Debt newDebt) {
-    List<Debt>? found = _snowball?.debts.where((Debt item) => item == oldDebt).toList();
-    if (found?.isNotEmpty == true) {
-      Debt foundDebt = found!.first;
+    List<Debt> found = snowball.debts.where((Debt item) => item == oldDebt).toList();
+    if (found.isNotEmpty) {
+      Debt foundDebt = found.first;
       foundDebt.name = newDebt.name;
       foundDebt.remainingBalance = newDebt.remainingBalance;
       foundDebt.monthlyPayment = newDebt.monthlyPayment;
@@ -56,13 +56,13 @@ class SnowballProvider with ChangeNotifier {
   }
 
   void deleteDebt(Debt debt) {
-    _snowball?.debts.remove(debt);
+    snowball.debts.remove(debt);
     saveToStorage();
     notifyListeners();
   }
 
   void updateExtraPayment(double value) {
-    _snowball?.extra = value;
+    snowball.extra = value;
     saveToStorage();
     notifyListeners();
   }

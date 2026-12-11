@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:snowbill/models/debt_calculation_container.dart';
+import 'package:snowbill/models/money.dart';
 import 'package:snowbill/providers/snowball_provider.dart';
 import 'package:snowbill/widgets/add_debt_sheet.dart';
 
@@ -25,7 +26,9 @@ class DebtCard extends StatelessWidget {
       child: ListTile(
         key: UniqueKey(),
         title: Card(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          color: Theme.of(context).cardColor,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           elevation: 0,
           child: Dismissible(
             onDismissed: (DismissDirection direction) {
@@ -35,7 +38,7 @@ class DebtCard extends StatelessWidget {
             direction: DismissDirection.endToStart,
             background: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
                 color: Colors.redAccent,
               ),
               child: Row(
@@ -52,29 +55,35 @@ class DebtCard extends StatelessWidget {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(8.0),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                // stretch gives each Wrap the full width, so spaceBetween
+                // pushes the second item to the right edge
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
                     children: [
-                      Flexible(
-                        child: Text(
-                          container.debt.name,
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
+                      Text(
+                        container.debt.name,
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
                       Text(
-                        'Payoff: ${container.payoffMonthString} (${container.totalPayments} mo)',
+                        container.paysOff
+                            ? 'Payoff: ${container.payoffMonthString} (${container.totalPayments} mo)'
+                            : 'Payoff: 100+ years',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: 4.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 12,
+                      runSpacing: 4,
                       children: [
                         RichText(
                           text: TextSpan(
@@ -84,7 +93,7 @@ class DebtCard extends StatelessWidget {
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                               TextSpan(
-                                text: '\$${container.debt.remainingBalance.toStringAsFixed(2)}',
+                                text: formatCurrency(container.debt.remainingBalance),
                                 style: Theme.of(context).textTheme.bodySmall!.copyWith(color: Colors.redAccent),
                               ),
                             ],
@@ -98,7 +107,7 @@ class DebtCard extends StatelessWidget {
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                               TextSpan(
-                                text: '\$${container.interestSaved.toStringAsFixed(2)}',
+                                text: container.interestSaved == null ? '—' : formatCurrency(container.interestSaved!),
                                 style: Theme.of(context).textTheme.bodySmall!.copyWith(color: Colors.greenAccent),
                               ),
                             ],

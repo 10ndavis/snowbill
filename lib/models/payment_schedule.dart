@@ -1,5 +1,6 @@
 import 'package:snowbill/models/debt.dart';
 import 'package:snowbill/models/debtSnowball.dart';
+import 'package:snowbill/models/payoff_plan.dart';
 
 /// One payment the user is asked to confirm when the app opens.
 ///
@@ -34,12 +35,14 @@ double _roundCents(double value) => (value * 100).round() / 100;
 /// Every payment that came due after [from] and on or before [to], oldest
 /// first, with the amount the snowball plan expects for each.
 ///
-/// Each debt gets its own monthly payment. Each month, the debt with the
-/// smallest remaining balance also gets the snowball: the monthly extra plus
+/// This follows the same rules as the payoff plan ([runSnowball]): each due
+/// date first charges the debt a month of interest, then the debt gets its
+/// own monthly payment. Each month, the first open debt in snowball order
+/// (smallest balance first) also gets the snowball: the monthly extra plus
 /// the payments of debts paid off before that month. A payment never exceeds
-/// what is left on the debt; whatever a final payment doesn't need goes to the
-/// next debt due later that month. A debt created after [from] only counts
-/// payments due after it was added.
+/// what is owed; whatever a final payment doesn't need goes to the next debt
+/// due later that month. A debt created after [from] only counts payments
+/// due after it was added.
 List<DuePayment> paymentsDueBetween(DebtSnowball snowball, DateTime from, DateTime to) {
   final List<({Debt debt, DateTime date})> events = [];
 
@@ -63,11 +66,12 @@ List<DuePayment> paymentsDueBetween(DebtSnowball snowball, DateTime from, DateTi
   }
 
   final Map<Debt, double> balances = {for (final Debt debt in snowball.debts) debt: debt.remainingBalance};
+  final List<Debt> order = snowballOrder(snowball.debts);
 
   events.sort((a, b) {
     final int byDate = a.date.compareTo(b.date);
     if (byDate != 0) return byDate;
-    return balances[a.debt]!.compareTo(balances[b.debt]!);
+    return order.indexOf(a.debt).compareTo(order.indexOf(b.debt));
   });
 
   // money available to the smallest debt each month, keyed by year * 12 + month
@@ -75,8 +79,13 @@ List<DuePayment> paymentsDueBetween(DebtSnowball snowball, DateTime from, DateTi
   final List<DuePayment> payments = [];
 
   for (final event in events) {
-    final double balance = balances[event.debt]!;
-    if (balance <= 0) continue;
+    if (balances[event.debt]! <= 0) continue;
+    final double interest = monthlyInterestCents(
+          (balances[event.debt]! * 100).round(),
+          event.debt.interestRate,
+        ) /
+        100;
+    final double balance = _roundCents(balances[event.debt]! + interest);
 
     final int monthKey = event.date.year * 12 + event.date.month;
     // events are in date order, so this runs before any payoff in the month
@@ -91,9 +100,8 @@ List<DuePayment> paymentsDueBetween(DebtSnowball snowball, DateTime from, DateTi
 
     double amount = event.debt.monthlyPayment;
 
-    final List<Debt> open = balances.keys.where((Debt debt) => balances[debt]! > 0).toList()
-      ..sort((a, b) => balances[a]!.compareTo(balances[b]!));
-    if (open.first == event.debt) {
+    final Debt firstOpen = order.firstWhere((Debt debt) => balances[debt]! > 0);
+    if (firstOpen == event.debt) {
       amount += snowballPool[monthKey]!;
       snowballPool[monthKey] = 0;
     }
@@ -110,12 +118,17 @@ List<DuePayment> paymentsDueBetween(DebtSnowball snowball, DateTime from, DateTi
   return payments;
 }
 
-/// Applies the confirmed [payments] to each debt's balance. Missed payments and
-/// zero amounts change nothing, and no balance goes below zero.
+/// Applies the confirmed [payments] to each debt's balance, in order. Each
+/// scheduled payment stands for a month, so the debt is charged that
+/// month's interest on its balance first, whether the payment was made or
+/// missed. Extra payments add no interest. Missed payments and zero amounts
+/// take nothing off, and no balance goes below zero.
 void applyPayments(Iterable<DuePayment> payments) {
   for (final DuePayment payment in payments) {
-    if (!payment.paid || payment.amount <= 0) continue;
-    final double next = _roundCents(payment.debt.remainingBalance - payment.amount);
-    payment.debt.remainingBalance = next < 0 ? 0 : next;
+    final Debt debt = payment.debt;
+    int cents = (debt.remainingBalance * 100).round();
+    if (!payment.isExtra) cents += monthlyInterestCents(cents, debt.interestRate);
+    if (payment.paid && payment.amount > 0) cents -= (payment.amount * 100).round();
+    debt.remainingBalance = cents <= 0 ? 0 : cents / 100;
   }
 }

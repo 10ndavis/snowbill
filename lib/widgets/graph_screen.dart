@@ -48,6 +48,9 @@ class GraphScreen extends StatelessWidget {
     final currencyFormatter = NumberFormat.currency(locale: 'en', symbol: '\$', decimalDigits: 0);
 
     return Consumer<SnowballProvider>(builder: (context, SnowballProvider snowballProvider, _) {
+      final int longest = snowballProvider.snowball
+          .snowBallPayments()
+          .fold<int>(0, (int acc, DebtCalculationContainer c) => c.totalPayments > acc ? c.totalPayments : acc);
       return SafeArea(
         child: Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -117,9 +120,8 @@ class GraphScreen extends StatelessWidget {
                             int index = entry.key;
                             return PieChartSectionData(
                               color: calculateColor(index),
-                              value: currentDebt.totalPayments /
-                                  snowballProvider.snowball.snowBallPayments().last.totalPayments,
-                              title: '${currentDebt.totalPayments}mo',
+                              value: longest == 0 ? 1 : currentDebt.totalPayments / longest,
+                              title: currentDebt.paysOff ? '${currentDebt.totalPayments}mo' : 'never',
                               // radius: radius,
                               titleStyle: const TextStyle(
                                 // fontSize: fontSize,

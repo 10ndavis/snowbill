@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snowbill/main.dart';
 import 'package:snowbill/models/debtSnowball.dart';
 import 'package:snowbill/providers/snowball_provider.dart';
+import 'package:snowbill/widgets/payment_check_in.dart';
 
 /// A snowball with one debt due on the 1st, last checked three months ago.
 Map<String, Object> _savedSnowball() {
@@ -44,6 +45,9 @@ Future<double> _storedBalance() async {
   final snowball = DebtSnowball.fromJson(jsonDecode(prefs.getString('snowball')!));
   return snowball.debts.single.remainingBalance;
 }
+
+Finder _reviewFields() =>
+    find.descendant(of: find.byType(PaymentReviewSheet), matching: find.byType(TextField));
 
 void main() {
   testWidgets('asks once about payments due since the last check', (tester) async {
@@ -83,5 +87,34 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(await _storedBalance(), 900);
+  });
+
+  testWidgets('review lets the user change an amount', (tester) async {
+    SharedPreferences.setMockInitialValues(_savedSnowball());
+    await _pumpApp(tester);
+
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+    await tester.enterText(_reviewFields().first, '150');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    // 150 + 50 + 50 instead of 50 + 50 + 50.
+    expect(await _storedBalance(), 750);
+  });
+
+  testWidgets('review lets the user add an extra payment', (tester) async {
+    SharedPreferences.setMockInitialValues(_savedSnowball());
+    await _pumpApp(tester);
+
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add extra payment'));
+    await tester.pumpAndSettle();
+    await tester.enterText(_reviewFields().last, '25');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(await _storedBalance(), 825);
   });
 }
