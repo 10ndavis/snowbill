@@ -23,9 +23,13 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      # No key.properties in CI, so the release APK is signed with the debug key.
-      - run: flutter build apk --release
+      # No key.properties in CI, so the release APK is signed with the fixed
+      # test key in android/app, and each build updates the last one in place.
+      # The build number is 1000 + the run number, so it's always above the
+      # pubspec's and shows which build is installed (Settings > Apps > Snowbill).
+      - run: echo "BUILD_NUMBER=$((1000 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
+      - run: flutter build apk --release --build-number=$BUILD_NUMBER
       - uses: actions/upload-artifact@v4
         with:
-          name: snowbill-apk
+          name: snowbill-apk-build-${{ env.BUILD_NUMBER }}
           path: build/app/outputs/flutter-apk/app-release.apk

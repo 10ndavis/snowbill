@@ -38,6 +38,15 @@ android {
     }
 
     signingConfigs {
+        // A fixed key for test builds (CI and local release builds without
+        // key.properties). Each GitHub runner makes a new debug key, so APKs
+        // signed with it couldn't install over each other. Not for the store.
+        create("test") {
+            keyAlias = "snowbill-test"
+            keyPassword = "snowbill-test"
+            storeFile = file("test-signing.keystore")
+            storePassword = "snowbill-test"
+        }
         create("release") {
             keyAlias = keystoreProperties["keyAlias"] as String?
             keyPassword = keystoreProperties["keyPassword"] as String?
@@ -49,12 +58,12 @@ android {
     buildTypes {
         release {
             // Uses android/key.properties when present (the Play upload key);
-            // falls back to the debug key so `flutter build apk` works without it.
+            // falls back to the fixed test key so test APKs update in place.
             signingConfig =
                 if (keystorePropertiesFile.exists()) {
                     signingConfigs.getByName("release")
                 } else {
-                    signingConfigs.getByName("debug")
+                    signingConfigs.getByName("test")
                 }
         }
     }
