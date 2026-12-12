@@ -1,5 +1,5 @@
 name: snowbill
-description: A new Flutter project.
+description: Offline debt snowball planner.
 
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -17,10 +17,10 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.1+6
+version: 1.0.2+7
 
 environment:
-  sdk: '>=2.18.2 <=3.16.9'
+  sdk: ^3.10.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -31,22 +31,20 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-
+  material_ui: ^1.13.0
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.2
-  trotter: ^2.0.0
-  intl: ^0.17.0
-  circle_nav_bar: ^2.0.0
-  provider: ^6.0.4
-  shared_preferences: ^2.0.15
-  dotted_border: ^2.0.0+3
-  fl_chart: ^0.55.2
-  google_mobile_ads: ^2.3.0
+  cupertino_icons: ^2.0.0
+  trotter: ^3.0.0
+  intl: ^0.20.3
+  provider: ^6.1.6
+  shared_preferences: ^2.5.6
+  dotted_border: ^3.1.0
+  fl_chart: ^1.3.2
 
 dev_dependencies:
-  flutter_launcher_icons: "^0.11.0"
+  flutter_launcher_icons: ^0.14.4
   flutter_test:
     sdk: flutter
 
@@ -55,7 +53,7 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^2.0.0
+  flutter_lints: ^6.0.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
