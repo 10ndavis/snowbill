@@ -217,4 +217,44 @@ void main() {
       expect(planMonthLabel(3, now: DateTime(2026, 11, 20)), 'Feb 2027');
     });
   });
+
+  group('swipe to delete', () {
+    Future<void> swipeCard(WidgetTester tester) async {
+      await tester.drag(find.byKey(const Key('debtCard-card')), const Offset(-600, 0));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('asks first and keeps the debt on Cancel', (tester) async {
+      SharedPreferences.setMockInitialValues(_saved());
+      final provider = await _pumpApp(tester);
+      await swipeCard(tester);
+      expect(find.text('Delete card?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('cancelDelete')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('debtCard-card')), findsOneWidget);
+      expect(provider.snowball.debts.map((d) => d.name), contains('card'));
+    });
+
+    testWidgets('keeps the debt when the dialog is dismissed', (tester) async {
+      SharedPreferences.setMockInitialValues(_saved());
+      final provider = await _pumpApp(tester);
+      await swipeCard(tester);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete card?'), findsNothing);
+      expect(provider.snowball.debts.map((d) => d.name), contains('card'));
+    });
+
+    testWidgets('deletes the debt on Delete', (tester) async {
+      SharedPreferences.setMockInitialValues(_saved());
+      final provider = await _pumpApp(tester);
+      await swipeCard(tester);
+      await tester.tap(find.byKey(const Key('confirmDelete')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('debtCard-card')), findsNothing);
+      expect(provider.snowball.debts.map((d) => d.name), isNot(contains('card')));
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('snowball'), isNot(contains('"card"')));
+    });
+  });
 }

@@ -39,6 +39,7 @@ class DebtCard extends StatelessWidget {
     return Dismissible(
       key: ObjectKey(container.debt),
       direction: DismissDirection.endToStart,
+      confirmDismiss: (_) => confirmDeleteDebt(context, container.debt.name),
       onDismissed: (_) => Provider.of<SnowballProvider>(context, listen: false).deleteDebt(container.debt),
       background: Container(
         alignment: Alignment.centerRight,
@@ -266,4 +267,31 @@ class _PaymentLine extends StatelessWidget {
     }
     return Text.rich(TextSpan(children: spans), key: const Key('paymentLine'));
   }
+}
+
+/// Asks before a swiped debt is deleted. Returns true only when the user
+/// taps Delete; Cancel, back or tapping outside keeps the debt.
+Future<bool> confirmDeleteDebt(BuildContext context, String name) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      backgroundColor: SnowbillColors.raised,
+      title: Text('Delete $name?'),
+      content: const Text('This removes the debt and its payment history from your plan.'),
+      actions: [
+        TextButton(
+          key: const Key('cancelDelete'),
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          key: const Key('confirmDelete'),
+          onPressed: () => Navigator.of(context).pop(true),
+          style: TextButton.styleFrom(foregroundColor: SnowbillColors.owed),
+          child: const Text('Delete'),
+        ),
+      ],
+    ),
+  );
+  return confirmed ?? false;
 }
