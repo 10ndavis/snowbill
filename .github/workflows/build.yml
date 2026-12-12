@@ -28,7 +28,17 @@ jobs:
       # The build number is 1000 + the run number, so it's always above the
       # pubspec's and shows which build is installed (Settings > Apps > Snowbill).
       - run: echo "BUILD_NUMBER=$((1000 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
-      - run: flutter build apk --release --build-number=$BUILD_NUMBER
+      - run: flutter build apk --release --build-number=$BUILD_NUMBER --dart-define=SNOWBILL_BUILD=$BUILD_NUMBER --dart-define=SNOWBILL_VERSION=$(grep "^version:" pubspec.yaml | sed "s/version: //; s/+.*//")
+      # Prints what's in the APK, so the log shows the version code, the
+      # signing key and that this build has the current plan screen.
+      - name: Check the APK
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging "$APK" | grep "^package:"
+          "$BT/apksigner" verify --print-certs "$APK" | grep "SHA-256"
+          unzip -p "$APK" lib/arm64-v8a/libapp.so > /tmp/libapp.so
+          grep -c "Starts the snowball" /tmp/libapp.so
       - uses: actions/upload-artifact@v4
         with:
           name: snowbill-apk-build-${{ env.BUILD_NUMBER }}

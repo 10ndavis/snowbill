@@ -9,6 +9,11 @@ import 'package:snowbill/widgets/add_debt_card.dart';
 import 'package:snowbill/widgets/monthly_extra_card.dart';
 import 'package:snowbill/widgets/snowball_timeline.dart';
 
+/// The CI build number, passed in with --dart-define, so the screen shows
+/// which build is installed. Empty in local builds.
+const String buildNumber = String.fromEnvironment('SNOWBILL_BUILD');
+const String versionName = String.fromEnvironment('SNOWBILL_VERSION');
+
 /// The main screen: when you'll be debt-free, the monthly extra, and the
 /// snowball rolling from debt to debt.
 class PlanScreen extends StatelessWidget {
@@ -48,6 +53,16 @@ class PlanScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                 ],
                 const AddDebtCard(),
+                if (buildNumber.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 24),
+                    child: Text(
+                      'Snowbill $versionName (build $buildNumber)',
+                      key: const Key('buildNumber'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white24, fontSize: 12),
+                    ),
+                  ),
               ],
             ),
           ),
