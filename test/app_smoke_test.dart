@@ -18,7 +18,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Add a Debt'), findsOneWidget);
+    expect(find.text('Add a debt'), findsOneWidget);
     // The chart tab only appears once a debt exists.
     expect(find.text('Breakdown'), findsNothing);
   });

@@ -44,6 +44,13 @@ Future<DebtSnowball> _stored() async {
 
 Finder get _saveButton => find.byKey(const Key('saveExtraPayment'));
 
+Future<void> _openDialog(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(const Key('extraPayment')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('extraPayment')));
+  await tester.pumpAndSettle();
+}
+
 bool _enabled(WidgetTester tester) => tester.widget<FilledButton>(_saveButton).onPressed != null;
 
 void main() {
@@ -52,8 +59,7 @@ void main() {
     final provider = await _pumpApp(tester);
     expect(find.textContaining('came due'), findsNothing);
 
-    await tester.tap(find.byKey(const Key('extraPayment')));
-    await tester.pumpAndSettle();
+    await _openDialog(tester);
     expect(find.text('Extra payment'), findsWidgets);
     expect(_enabled(tester), isFalse);
 
@@ -74,8 +80,7 @@ void main() {
     SharedPreferences.setMockInitialValues(_savedSnowball());
     final provider = await _pumpApp(tester);
 
-    await tester.tap(find.byKey(const Key('extraPayment')));
-    await tester.pumpAndSettle();
+    await _openDialog(tester);
     await tester.enterText(find.byKey(const Key('extraPaymentAmount')), '200');
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
@@ -87,8 +92,7 @@ void main() {
     SharedPreferences.setMockInitialValues(_savedSnowball());
     await _pumpApp(tester);
 
-    await tester.tap(find.byKey(const Key('extraPayment')));
-    await tester.pumpAndSettle();
+    await _openDialog(tester);
     await tester.enterText(find.byKey(const Key('extraPaymentAmount')), '0');
     await tester.pump();
 
@@ -99,8 +103,7 @@ void main() {
     SharedPreferences.setMockInitialValues(_savedSnowball(balance: 120));
     final provider = await _pumpApp(tester);
 
-    await tester.tap(find.byKey(const Key('extraPayment')));
-    await tester.pumpAndSettle();
+    await _openDialog(tester);
     await tester.enterText(find.byKey(const Key('extraPaymentAmount')), '500');
     await tester.pump();
     expect(find.text('This pays off Visa.'), findsOneWidget);

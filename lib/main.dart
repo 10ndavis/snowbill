@@ -1,10 +1,10 @@
-import 'package:circle_nav_bar/circle_nav_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:snowbill/providers/snowball_provider.dart';
-import 'package:snowbill/widgets/debt_list_screen.dart';
-import 'package:snowbill/widgets/graph_screen.dart';
+import 'package:snowbill/theme.dart';
+import 'package:snowbill/widgets/breakdown_screen.dart';
 import 'package:snowbill/widgets/payment_check_in.dart';
+import 'package:snowbill/widgets/plan_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,9 +45,9 @@ class _MyAppState extends State<MyApp> {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    Color background = const Color.fromRGBO(38, 42, 62, 1);
-    Color accentColor = const Color.fromRGBO(89, 207, 206, 1);
-    const Color surface = Color.fromRGBO(52, 56, 76, 1);
+    const Color background = SnowbillColors.background;
+    const Color accentColor = SnowbillColors.accent;
+    const Color surface = SnowbillColors.surface;
     return FutureBuilder(
       future: initLocalStorage,
       builder: (context, AsyncSnapshot<bool> asyncSnapshot) {
@@ -118,54 +118,45 @@ class _MyAppState extends State<MyApp> {
               ),
             ),
             home: PaymentCheckIn(
-              child: Scaffold(
-                backgroundColor: background,
-                body: tabIndex == 0 ? const DebtListScreen() : const GraphScreen(),
-                bottomNavigationBar: CircleNavBar(
-                  activeIcons: [
-                    Icon(
-                      Icons.attach_money,
-                      color: accentColor,
-                    ),
-                    if (Provider.of<SnowballProvider>(context).snowball.debts.isNotEmpty)
-                      Icon(
-                        Icons.bar_chart_sharp,
-                        color: accentColor,
-                      ),
-                  ],
-                  inactiveIcons: [
-                    Text(
-                      "Debt",
-                      style: TextStyle(
-                        color: accentColor,
-                      ),
-                    ),
-                    if (Provider.of<SnowballProvider>(context).snowball.debts.isNotEmpty)
-                      Text(
-                        "Breakdown",
-                        style: TextStyle(
-                          color: accentColor,
-                        ),
-                      ),
-                  ],
-                  color: surface,
-                  height: 60,
-                  circleWidth: 60,
-                  activeIndex: tabIndex,
-                  onTap: (val) {
-                    setState(() {
-                      tabIndex = val;
-                    });
-                  },
-                  cornerRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(8),
-                    topRight: Radius.circular(8),
-                    bottomRight: Radius.circular(24),
-                    bottomLeft: Radius.circular(24),
-                  ),
-                  shadowColor: Colors.transparent,
-                  elevation: 10,
-                ),
+              child: Builder(
+                builder: (BuildContext context) {
+                  final bool hasDebts = Provider.of<SnowballProvider>(context).snowball.debts.isNotEmpty;
+                  final int shown = hasDebts ? tabIndex : 0;
+                  return Scaffold(
+                    backgroundColor: background,
+                    body: shown == 0 ? const PlanScreen() : const BreakdownScreen(),
+                    // The breakdown only means something once a debt exists.
+                    bottomNavigationBar: hasDebts
+                        ? NavigationBar(
+                            backgroundColor: surface,
+                            surfaceTintColor: Colors.transparent,
+                            indicatorColor: accentColor.withValues(alpha: 0.18),
+                            height: 64,
+                            labelTextStyle: WidgetStateProperty.resolveWith(
+                              (states) => TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: states.contains(WidgetState.selected) ? accentColor : Colors.white54,
+                              ),
+                            ),
+                            selectedIndex: shown,
+                            onDestinationSelected: (int index) => setState(() => tabIndex = index),
+                            destinations: const [
+                              NavigationDestination(
+                                icon: Icon(Icons.ac_unit, color: Colors.white54),
+                                selectedIcon: Icon(Icons.ac_unit, color: accentColor),
+                                label: 'Plan',
+                              ),
+                              NavigationDestination(
+                                icon: Icon(Icons.insights, color: Colors.white54),
+                                selectedIcon: Icon(Icons.insights, color: accentColor),
+                                label: 'Breakdown',
+                              ),
+                            ],
+                          )
+                        : null,
+                  );
+                },
               ),
             ),
           );

@@ -30,6 +30,26 @@ class DebtCalculationContainer {
   /// payment alone never pays it off.
   int? baselineMonths;
 
+  /// Month the snowball reaches this debt, counting this month's payment as
+  /// month 1: the first month it's the smallest open balance, so the monthly
+  /// extra and every freed payment go to it. Null when its own payment pays
+  /// it off before the snowball gets there, or it's already paid off.
+  int? snowballStartMonth;
+
+  /// Snowball money (the monthly extra plus payments freed by debts already
+  /// paid off) that goes to this debt each month once [snowballStartMonth]
+  /// arrives. Zero before then, and zero when there's no extra and nothing
+  /// has been paid off yet.
+  int snowballCents = 0;
+
+  /// This debt's own monthly payment, in cents.
+  int get minimumCents => toCents(debt.monthlyPayment);
+
+  /// What this debt gets each month once the snowball reaches it: its own
+  /// payment plus the snowball. Just its own payment when the snowball never
+  /// reaches it.
+  int get snowballPaymentCents => minimumCents + snowballCents;
+
   static int toCents(double amount) => (amount * 100).round();
 
   double get balance => balanceCents / 100;
